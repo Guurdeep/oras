@@ -45,6 +45,7 @@ func TestDiscoverCmd_treeColors(t *testing.T) {
 		stdoutTTY  bool
 		stderrTTY  bool
 		flag       string
+		noColor    string
 		wantColors bool
 	}{
 		{name: "both are terminals", stdoutTTY: true, stderrTTY: true, wantColors: true},
@@ -54,8 +55,11 @@ func TestDiscoverCmd_treeColors(t *testing.T) {
 		{name: "--no-tty", stdoutTTY: true, stderrTTY: true, flag: "--no-tty"},
 		{name: "--no-tty=false", stderrTTY: true, flag: "--no-tty=false", wantColors: true},
 		{name: "--debug", stdoutTTY: true, stderrTTY: true, flag: "--debug"},
+		{name: "NO_COLOR disables terminal colors", stdoutTTY: true, noColor: "0"},
+		{name: "--no-tty=false overrides NO_COLOR", flag: "--no-tty=false", noColor: "1", wantColors: true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("NO_COLOR", tt.noColor)
 			stdout, err := os.Create(filepath.Join(t.TempDir(), "tree"))
 			if err != nil {
 				t.Fatal(err)

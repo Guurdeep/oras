@@ -58,15 +58,18 @@ type discoverOptions struct {
 // isTerminal is a variable so that tests can replace it.
 var isTerminal = term.IsTerminal
 
-// useColors reports whether the tree is colored: when the command output, where
-// the tree is printed, is a terminal, or when --no-tty=false is given, such as
-// for a pager.
+// useColors reports whether the tree is colored. By default, colors require a
+// terminal and an unset or empty NO_COLOR. The --no-tty=false flag can override
+// both defaults for a pager.
 func (opts *discoverOptions) useColors(cmd *cobra.Command) bool {
 	if opts.noTTY || opts.Debug {
 		return false
 	}
 	if cmd.Flags().Changed(option.NoTTYFlag) {
 		return true
+	}
+	if os.Getenv("NO_COLOR") != "" {
+		return false
 	}
 	out, ok := cmd.OutOrStdout().(*os.File)
 	return ok && isTerminal(int(out.Fd()))
@@ -78,6 +81,8 @@ func discoverCmd() *cobra.Command {
 		Use:   "discover [flags] <name>{:<tag>|@<digest>}",
 		Short: "Discover referrers of a manifest in a registry or an OCI image layout",
 		Long: `Discover referrers of a manifest in a registry or an OCI image layout
+
+Set NO_COLOR to a non-empty value to disable automatic tree colors. Use --no-tty=false to override NO_COLOR for a single command.
 
 ** This command is in preview and under development. **`,
 		Example: `  # Discover referrers of manifest 'hello:v1' in registry 'localhost:5000', displayed in a tree view
