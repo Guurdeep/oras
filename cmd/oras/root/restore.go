@@ -38,6 +38,7 @@ import (
 	oerrors "oras.land/oras/cmd/oras/internal/errors"
 	"oras.land/oras/cmd/oras/internal/option"
 	"oras.land/oras/internal/contentutil"
+	"oras.land/oras/internal/copyutil"
 	"oras.land/oras/internal/descriptor"
 	"oras.land/oras/internal/repository"
 )
@@ -397,7 +398,7 @@ func doRestore(
 			// repositories.
 			tagOpts := extCopyGraphOpts
 			tagOpts.FindPredecessors = lists.findPredecessors(repository)
-			return recursiveCopy(ctx, srcOCI, trackedDst, dstTag, roots[i], tagOpts)
+			return copyutil.RecursiveCopy(ctx, srcOCI, trackedDst, dstTag, roots[i], tagOpts)
 		}(); err != nil {
 			return restoreStopped(metadataHandler, dstRepos, i, fmt.Errorf("failed to restore tag %q from %q to %q: %w", tag, opts.input, dstRef, oerrors.UnwrapCopyError(err)))
 		}
