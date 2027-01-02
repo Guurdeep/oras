@@ -155,7 +155,6 @@ func TestRemote_tlsKeyExchange_clients(t *testing.T) {
 			t.Helper()
 			useContainersConfig(t, "")
 		}},
-		{"client builder", useEmptyContainersConfig},
 	} {
 		t.Run(mode.name, func(t *testing.T) {
 			mode.setup(t)

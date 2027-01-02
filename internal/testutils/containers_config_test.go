@@ -25,6 +25,7 @@ func TestIsolateContainersConfig(t *testing.T) {
 	t.Setenv("HOME", "/original/home")
 	t.Setenv("DOCKER_CONFIG", "/original/docker")
 	t.Setenv("REGISTRY_AUTH_FILE", "/original/auth.json")
+	t.Setenv("XDG_CONFIG_HOME", "")
 	if err := os.Unsetenv("XDG_CONFIG_HOME"); err != nil {
 		t.Fatal(err)
 	}
